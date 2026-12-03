@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bereck One — Para cima e além</title>
     <meta name="description"
-        content="Bereck One: camisetas 100% algodão premium, oversized e básicas. Compra segura, finalização pelo WhatsApp, troca em até 7 dias.">
+        content="Bereck One: camisetas 100% algodão premium, oversized e básicas. Compra segura, pedido enviado direto pelo site, troca em até 7 dias.">
     <meta name="theme-color" content="#0a0a0a">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src https://viacep.com.br; form-action 'none'; base-uri 'self'">
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src https://viacep.com.br https://api.web3forms.com; form-action 'none'; base-uri 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,9 +32,9 @@
     <div class="ann" role="region" aria-label="Avisos">
         <div class="ann-track" aria-hidden="false">
             <span>Frete grátis acima de R$ 299</span><span>100% algodão premium</span><span>Troca em até 7
-                dias</span><span>Compra segura · finalize pelo WhatsApp</span>
+                dias</span><span>Compra segura · peça pelo site</span>
             <span>Frete grátis acima de R$ 299</span><span>100% algodão premium</span><span>Troca em até 7
-                dias</span><span>Compra segura · finalize pelo WhatsApp</span>
+                dias</span><span>Compra segura · peça pelo site</span>
         </div>
     </div>
 
@@ -92,8 +92,8 @@
         <div class="hero">
             <div>
                 <div class="eyebrow">Est. 2026 · 100% algodão premium</div>
-                <div class="wordmark" role="img" aria-label="Bereck">BERECK</div>
-                <div class="one">ONE</div>
+                <div class="wordmark"><img id="heroLogo" src="img/logo.png" alt="Bereck One" width="970" height="412"></div>
+                <div class="one" hidden>ONE</div>
                 <h1>Para cima e além</h1>
                 <p class="sub">Peças com caimento perfeito, tecido que não encolhe e atitude de sobra. Feitas pra quem
                     não segue tendência.</p>
@@ -246,9 +246,9 @@
                 </div>
                 <details>
                     <summary>Como funciona a compra?</summary>
-                    <p>Você monta o carrinho, preenche seus dados de entrega e toca em “Finalizar pelo WhatsApp”. Seu
-                        pedido chega pronto para a nossa equipe, que confirma o valor do frete e envia o pagamento.
-                        Nenhum dado de cartão é digitado neste site.</p>
+                    <p>Você monta o carrinho, preenche seus dados de entrega e toca em “Enviar pedido”. Seu pedido chega
+                        pronto para a nossa equipe, que retorna pelo WhatsApp para confirmar o frete e combinar o
+                        pagamento. Nenhum dado de cartão é digitado neste site.</p>
                 </details>
                 <details>
                     <summary>Quais as formas de pagamento?</summary>
@@ -266,14 +266,65 @@
                 </details>
                 <details>
                     <summary>Meus dados estão seguros?</summary>
-                    <p>Pedimos apenas o necessário para entregar seu pedido. As informações vão direto para o nosso
-                        WhatsApp, não são guardadas neste site e não são vendidas. Veja a <a
-                            href="termos.html#privacidade" style="text-decoration:underline">Política de
-                            Privacidade</a>.</p>
+                    <p>Pedimos apenas o necessário para entregar seu pedido. As informações do pedido chegam só para a
+                        nossa equipe, são usadas apenas para atender e entregar a sua compra e não são vendidas. Veja a
+                        <a href="termos.html#privacidade" style="text-decoration:underline">Política de Privacidade</a>.
+                    </p>
                 </details>
             </div>
         </section>
     </main>
+
+    <!-- Tela de finalização (não é janela flutuante) -->
+    <section id="checkoutPage" class="checkout" hidden aria-labelledby="ckTitle">
+        <div class="wrap" style="max-width:640px">
+            <button type="button" class="link back" id="closeCk">← Voltar à loja</button>
+            <form class="form" id="ckForm" novalidate>
+                <h2 id="ckTitle">Finalizar pedido</h2>
+                <p class="ship">Usamos seus dados só para atender e entregar o pedido. Ele chega direto para a nossa
+                    equipe.</p>
+                <label>Nome completo<input id="fNome" autocomplete="name" required></label>
+                <label>WhatsApp (com DDD)<input id="fTel" inputmode="tel" autocomplete="tel"
+                        placeholder="(14) 90000-0000" required></label>
+                <label>E-mail (opcional)<input id="fMail" type="email" autocomplete="email"></label>
+                <div class="row2">
+                    <label>CEP<input id="fCep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"
+                            maxlength="9" required></label>
+                    <label>Número<input id="fNum" required></label>
+                </div>
+                <label>Rua / Bairro / Cidade-UF<input id="fEnd" autocomplete="street-address" required></label>
+                <label>Complemento (opcional)<input id="fComp"></label>
+                <fieldset style="border:0">
+                    <legend class="labelx" style="margin-bottom:8px">Forma de pagamento</legend>
+                    <div class="pays">
+                        <label><input type="radio" name="pay" value="Pix" checked><span>⚡<br>Pix</span></label>
+                        <label><input type="radio" name="pay" value="Crédito (até 3x)"><span>💳<br>Crédito até
+                                3x</span></label>
+                        <label><input type="radio" name="pay" value="Débito"><span>💵<br>Débito</span></label>
+                    </div>
+                </fieldset>
+                <label class="consent"><input type="checkbox" id="fOk"><span>Concordo com os <a href="termos.html"
+                            target="_blank" rel="noopener">Termos</a> e a <a href="termos.html#privacidade"
+                            target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+                <div class="err" id="ckErr" role="alert"></div>
+                <div class="tot"><span>Total dos produtos</span><span id="ckTot"></span></div>
+                <button type="submit" class="btn solid" id="ckSend">Enviar pedido</button>
+                <a class="btn ghost" id="ckWa" href="#" target="_blank" rel="noopener" hidden>Enviar pelo WhatsApp</a>
+                <p class="ship">Ao enviar, o pedido chega para a nossa equipe e retornamos pelo seu WhatsApp para
+                    confirmar o frete e o pagamento. Nada é cobrado neste site.</p>
+            </form>
+            <div id="ckDone" class="done" hidden role="status" tabindex="-1">
+                <div class="done-ico" aria-hidden="true">✓</div>
+                <h2>Pedido enviado!</h2>
+                <p>Recebemos o seu pedido <b id="doneNum"></b>. Nossa equipe vai conferir tudo e retornar pelo WhatsApp
+                    <b id="doneTel"></b> em breve.</p>
+                <p class="ship">Nenhum pagamento foi feito ainda: combinamos o frete e a forma de pagamento (Pix,
+                    crédito ou débito) na conversa.</p>
+                <button type="button" class="btn solid" id="doneBack">Voltar à loja</button>
+            </div>
+        </div>
+    </section>
+
 
     <footer>
         <div class="wrap">
@@ -283,8 +334,7 @@
                     <p style="color:var(--muted);margin-top:14px;max-width:34ch;font-size:14px">Para cima e além.
                         Algodão premium, caimento perfeito, estilo único.</p>
                     <div class="pay" aria-label="Formas de pagamento">
-                        <span>PIX</span><span>CRÉDITO</span><span>DÉBITO</span>
-                    </div>
+                        <span>PIX</span><span>CRÉDITO</span><span>DÉBITO</span></div>
                     <div class="seals"><span>🔒 Conexão segura (HTTPS)</span><span>✓ LGPD</span></div>
                 </div>
                 <div>
@@ -339,49 +389,6 @@
     <!-- Product modal -->
     <div class="modal" id="pmodal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
         <div class="mbox" id="pmbox"></div>
-    </div>
-
-    <!-- Checkout modal -->
-    <div class="modal" id="cmodal" role="dialog" aria-modal="true" aria-labelledby="ckTitle">
-        <div class="mbox" style="grid-template-columns:1fr;max-width:640px">
-            <button class="ico close" id="closeCk" aria-label="Fechar"><svg viewBox="0 0 24 24">
-                    <path d="M5 5l14 14M19 5 5 19" />
-                </svg></button>
-            <form class="pi form" id="ckForm" novalidate>
-                <h2 id="ckTitle">Finalizar pedido</h2>
-                <p class="ship">Usamos seus dados só para entregar o pedido. Eles seguem direto para o WhatsApp e não
-                    ficam guardados neste site.</p>
-                <label>Nome completo<input id="fNome" autocomplete="name" required></label>
-                <label>WhatsApp (com DDD)<input id="fTel" inputmode="tel" autocomplete="tel"
-                        placeholder="(14) 90000-0000" required></label>
-                <label>E-mail (opcional)<input id="fMail" type="email" autocomplete="email"></label>
-                <div class="row2">
-                    <label>CEP<input id="fCep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"
-                            maxlength="9" required></label>
-                    <label>Número<input id="fNum" required></label>
-                </div>
-                <label>Rua / Bairro / Cidade-UF<input id="fEnd" autocomplete="street-address" required></label>
-                <label>Complemento (opcional)<input id="fComp"></label>
-                <fieldset style="border:0">
-                    <legend class="labelx" style="margin-bottom:8px">Forma de pagamento</legend>
-                    <div class="pays">
-                        <label><input type="radio" name="pay" value="Pix" checked><span>⚡<br>Pix</span></label>
-                        <label><input type="radio" name="pay" value="Crédito (até 3x)"><span>💳<br>Crédito até
-                                3x</span></label>
-                        <label><input type="radio" name="pay" value="Débito"><span>💵<br>Débito</span></label>
-                    </div>
-                </fieldset>
-                <label class="consent"><input type="checkbox" id="fOk"><span>Concordo com os <a href="termos.html"
-                            target="_blank" rel="noopener">Termos</a> e a <a href="termos.html#privacidade"
-                            target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
-                <div class="err" id="ckErr" role="alert"></div>
-                <div class="tot"><span>Total dos produtos</span><span id="ckTot"></span></div>
-                <button type="submit" class="btn solid"
-                    style="background:#25d366;border-color:#25d366;color:#04210f">Finalizar pelo WhatsApp</button>
-                <p class="ship">Você será levado ao WhatsApp com o resumo do pedido. O frete e o pagamento são
-                    confirmados por lá. Nada é cobrado neste site.</p>
-            </form>
-        </div>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

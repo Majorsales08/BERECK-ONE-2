@@ -160,8 +160,7 @@ header.top {
     font-family: var(--display);
     font-weight: 400;
     font-size: 28px;
-    letter-spacing: .04em;
-    filter: url(#distress)
+    letter-spacing: .04em
 }
 
 .logo i {
@@ -368,8 +367,17 @@ nav.main a:hover {
     line-height: .88;
     letter-spacing: .01em;
     margin: 14px 0 0;
-    filter: url(#distress);
-    transform: scaleY(1.04)
+    color: var(--text)
+}
+
+.wordmark img {
+    width: min(900px, 92vw);
+    height: auto;
+    margin: 0 auto
+}
+
+.one[hidden] {
+    display: none
 }
 
 .one {
@@ -1232,7 +1240,9 @@ footer li a:hover {
     border-radius: 14px;
     width: min(900px, 100%);
     max-height: 92vh;
+    max-height: 92dvh;
     overflow: auto;
+    overscroll-behavior: contain;
     display: grid;
     grid-template-columns: 1fr 1fr
 }
@@ -1465,4 +1475,88 @@ footer li a:hover {
         transition: none !important;
         scroll-behavior: auto !important
     }
+}
+
+/* tela de finalização */
+.checkout {
+    padding: 32px 0 72px
+}
+
+.checkout h2 {
+    font-size: clamp(32px, 6vw, 46px)
+}
+
+.checkout .back {
+    margin-bottom: 20px;
+    min-height: 44px;
+    border: 0;
+    padding: 0;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 15px
+}
+
+.checkout .back:hover {
+    color: var(--text)
+}
+
+.form input:not([type=checkbox]):not([type=radio]),
+.form select {
+    width: 100%;
+    min-width: 0;
+    scroll-margin-top: 96px
+}
+
+.row2>* {
+    min-width: 0
+}
+
+.checkout .wrap {
+    overflow-x: clip
+}
+
+.checkout .btn[hidden] {
+    display: none
+}
+
+.done {
+    text-align: center;
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    padding: 24px 0
+}
+
+.done[hidden] {
+    display: none
+}
+
+.done-ico {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--bone);
+    color: #000;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+    font-weight: 800
+}
+
+.done h2 {
+    font-size: clamp(34px, 7vw, 52px)
+}
+
+.done p {
+    max-width: 46ch;
+    color: var(--text)
+}
+
+.done .ship {
+    color: var(--muted)
+}
+
+.form[hidden] {
+    display: none
 }

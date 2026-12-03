@@ -1,5 +1,9 @@
 (function () {
     'use strict';
+    /* ENVIO AUTOMÁTICO DO PEDIDO (veja o passo a passo): cole aqui a "Access Key" do Web3Forms.
+       Enquanto estiver vazio, o site usa o modo antigo (abre o WhatsApp com a mensagem pronta). */
+    var ORDER_KEY = '';
+    var ORDER_URL = 'https://api.web3forms.com/submit';
     var WHATS = '5514988349715'; // DDD 14 + número, com 55 do Brasil
     var FREE_SHIP = 299;
 
@@ -44,7 +48,7 @@
         var body = hood
             ? '<path d="M70 70 L40 95 L12 190 L50 205 L62 150 L62 330 L238 330 L238 150 L250 205 L288 190 L260 95 L230 70 Q150 20 70 70Z" fill="' + c + '"/><path d="M105 62 Q150 110 195 62 Q150 28 105 62Z" fill="#000" opacity=".35"/><rect x="95" y="250" width="110" height="52" rx="8" fill="#000" opacity=".15"/><path d="M135 100v50M165 100v50" stroke="' + ink + '" stroke-width="3" opacity=".7"/>'
             : '<path d="M95 40 L28 80 L8 150 L52 170 L66 130 L66 330 L234 330 L234 130 L248 170 L292 150 L272 80 L205 40 Q150 85 95 40Z" fill="' + c + '"/><path d="M95 40 Q150 85 205 40 Q150 70 95 40Z" fill="#000" opacity=".28"/>';
-        var pr = p.print ? '<text x="150" y="' + (hood ? 210 : 182) + '" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="' + (p.print === 'ONE' ? 34 : 30) + '" letter-spacing="2" fill="' + ink + '" filter="url(#distress)">' + p.print + '</text>' : '';
+        var pr = p.print ? '<text x="150" y="' + (hood ? 210 : 182) + '" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="' + (p.print === 'ONE' ? 34 : 30) + '" letter-spacing="2" fill="' + ink + '">' + p.print + '</text>' : '';
         return '<svg viewBox="0 0 300 360" role="img" aria-label="' + esc(p.name) + '" ' + (w ? 'width="' + w + '"' : '') + '>' + body + pr + '</svg>';
     }
 
@@ -125,7 +129,7 @@
     function openCart() { lastFocus = document.activeElement; $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); document.body.style.overflow = 'hidden'; $('#closeCart').focus() }
     function closeAll() {
         $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true');
-        $('#scrim').classList.remove('on'); $('#pmodal').classList.remove('on'); $('#cmodal').classList.remove('on');
+        $('#scrim').classList.remove('on'); $('#pmodal').classList.remove('on');
         $('#mnav').classList.remove('open'); document.body.style.overflow = '';
         if (lastFocus && lastFocus.focus) try { lastFocus.focus() } catch (e) { }
     }
@@ -159,20 +163,49 @@
     }
 
     /* ===== checkout → WhatsApp ===== */
+    function showCheckout() {
+        $('#ckTot').textContent = money(cartTotals().t);
+        $('#conteudo').hidden = true; $('#checkoutPage').hidden = false;
+    }
     function openCheckout() {
         if (!cart.length) return;
-        $('#ckTot').textContent = money(cartTotals().t);
-        $('#drawer').classList.remove('on'); $('#cmodal').classList.add('on'); $('#scrim').classList.add('on'); $('#fNome').focus();
+        closeAll(); showCheckout();
+        try { history.replaceState(null, '', '#finalizar') } catch (e) { }
+        window.scrollTo(0, 0);
     }
+    function closeCheckout() {
+        if ($('#checkoutPage').hidden) return;
+        $('#ckForm').hidden = false; $('#ckDone').hidden = true; $('#ckWa').hidden = true;
+        $('#checkoutPage').hidden = true; $('#conteudo').hidden = false;
+        try { if (location.hash === '#finalizar') history.replaceState(null, '', location.pathname + location.search) } catch (e) { }
+    }
+    /* guarda o que foi digitado (só nesta aba; some quando fechar o navegador) */
+    var autoEnd = '';
+    var FIELDS = ['fNome', 'fTel', 'fMail', 'fCep', 'fNum', 'fEnd', 'fComp'];
+    function saveForm() {
+        try { var o = {}; FIELDS.forEach(function (id) { o[id] = $('#' + id).value }); o._auto = autoEnd; sessionStorage.setItem('bo_form', JSON.stringify(o)) } catch (e) { }
+    }
+    function restoreForm() {
+        try {
+            var o = JSON.parse(sessionStorage.getItem('bo_form') || 'null'); if (!o) return;
+            FIELDS.forEach(function (id) { if (o[id] && !$('#' + id).value) $('#' + id).value = o[id] }); autoEnd = o._auto || ''
+        } catch (e) { }
+    }
+    function clearForm() { try { sessionStorage.removeItem('bo_form') } catch (e) { } }
     function maskTel(v) { v = v.replace(/\D/g, '').slice(0, 11); return v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3') : v.length > 6 ? v.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3') : v.replace(/(\d{0,2})/, '($1') }
     function maskCep(v) { v = v.replace(/\D/g, '').slice(0, 8); return v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v }
     $('#fTel').addEventListener('input', function () { this.value = maskTel(this.value) });
+    $('#ckForm').addEventListener('input', saveForm);
     $('#fCep').addEventListener('input', function () {
         this.value = maskCep(this.value);
         var d = this.value.replace(/\D/g, '');
         if (d.length === 8) {
             fetch('https://viacep.com.br/ws/' + d + '/json/').then(function (r) { return r.json() }).then(function (j) {
-                if (j && !j.erro && !$('#fEnd').value) { $('#fEnd').value = [j.logradouro, j.bairro, j.localidade + '-' + j.uf].filter(Boolean).join(', ') }
+                if (j && !j.erro) {
+                    var f = $('#fEnd');
+                    /* preenche se estiver vazio ou se o endereço atual foi o que o CEP anterior preencheu */
+                    if (!f.value || f.value === autoEnd) { autoEnd = [j.logradouro, j.bairro, j.localidade + '-' + j.uf].filter(Boolean).join(', '); f.value = autoEnd; saveForm() }
+                }
             }).catch(function () { });
         }
     });
@@ -194,13 +227,35 @@
             '*Cliente:* ' + nome, '*WhatsApp:* ' + $('#fTel').value, mail ? '*E-mail:* ' + mail : null,
             '*Entrega:* ' + end + ', nº ' + num + ($('#fComp').value.trim() ? ' — ' + $('#fComp').value.trim() : '') + ' — CEP ' + $('#fCep').value);
         var msg = L.filter(function (x) { return x !== null }).join('\n');
-        window.open('https://wa.me/' + WHATS + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-        toast('Pedido aberto no WhatsApp ✔');
+        var d = new Date(), num = 'BO-' + String(d.getFullYear()).slice(2) + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + Math.floor(1000 + Math.random() * 9000);
+        msg = '*Pedido ' + num + '*\n' + msg;
+        var waUrl = 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(msg);
+        if (!ORDER_KEY) { window.open(waUrl, '_blank', 'noopener'); clearForm(); toast('Pedido aberto no WhatsApp ✔'); return }
+        var btn = $('#ckSend'), wa = $('#ckWa');
+        btn.disabled = true; btn.textContent = 'Enviando…'; wa.hidden = true;
+        var payload = { access_key: ORDER_KEY, subject: 'Novo pedido ' + num + ' — Bereck One', from_name: 'Site Bereck One', name: nome, phone: $('#fTel').value, message: msg.replace(/\*/g, '') };
+        if (mail) payload.email = mail;
+        fetch(ORDER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+            .then(function (r) { return r.json() })
+            .then(function (res) {
+                if (!res || !res.success) throw new Error('falhou');
+                var tel = $('#fTel').value;
+                cart = []; save('bo_cart', cart); renderCart(); clearForm(); autoEnd = '';
+                FIELDS.forEach(function (id) { $('#' + id).value = '' }); $('#fOk').checked = false;
+                $('#doneNum').textContent = num; $('#doneTel').textContent = tel;
+                $('#ckForm').hidden = true; $('#ckDone').hidden = false; window.scrollTo(0, 0); $('#ckDone').focus();
+            })
+            .catch(function () {
+                err.textContent = 'Não conseguimos enviar agora. Tente de novo ou envie o pedido pelo WhatsApp.';
+                wa.href = waUrl; wa.hidden = false;
+            })
+            .then(function () { btn.disabled = false; btn.textContent = 'Enviar pedido' });
     });
 
     /* ===== eventos ===== */
     document.addEventListener('click', function (e) {
         var t = e.target;
+        if (t.closest('header.top a[href^="#"], .mnav a[href^="#"], .btns a, .wa-none')) closeCheckout();
         var fv = t.closest('[data-fav]');
         if (fv) { e.stopPropagation(); var id = fv.dataset.fav, i = favs.indexOf(id); if (i > -1) favs.splice(i, 1); else favs.push(id); save('bo_favs', favs); syncFav(); renderGrid(); return }
         var op = t.closest('[data-open]'); if (op) { openProduct(op.dataset.open); return }
@@ -218,9 +273,9 @@
     $('#scrim').addEventListener('click', closeAll);
     $('#btnCart').addEventListener('click', openCart);
     $('#closeCart').addEventListener('click', closeAll);
-    $('#closeCk').addEventListener('click', closeAll);
+    $('#doneBack').addEventListener('click', function () { closeCheckout(); window.scrollTo(0, 0) });
+    $('#closeCk').addEventListener('click', function () { closeCheckout(); window.scrollTo(0, 0) });
     $('#pmodal').addEventListener('click', function (e) { if (e.target === this) closeAll() });
-    $('#cmodal').addEventListener('click', function (e) { if (e.target === this) closeAll() });
     $('#openMenu').addEventListener('click', function () { $('#mnav').classList.add('open'); document.body.style.overflow = 'hidden' });
     $('#closeMenu').addEventListener('click', function () { $('#mnav').classList.remove('open'); document.body.style.overflow = '' });
     $('#btnSearch').addEventListener('click', function () {
@@ -237,15 +292,23 @@
         location.hash = '#colecao';
     });
 
-    /* logo: usa logo.png / hero se você colocar o arquivo na mesma pasta */
+    /* logo: usa logo.png (mesma pasta). Se o arquivo faltar, mostra texto limpo no lugar */
     (function () {
+        var hero = $('#heroLogo');
+        function fallback() {
+            $('.wordmark').textContent = 'BERECK';
+            $('.one').hidden = false;
+        }
+        if (hero) {
+            if (hero.complete && hero.naturalWidth === 0) fallback();
+            else hero.addEventListener('error', fallback);
+        }
         var im = new Image();
-        im.onload = function () {
-            var a = $('#logo'); a.innerHTML = '<img src="logo.png" alt="Bereck One">';
-            var w = $('.wordmark'); w.style.filter = 'none'; w.innerHTML = '<img src="logo.png" alt="Bereck One" style="max-width:min(900px,92vw);margin:0 auto">'; $('.one').style.display = 'none';
-        };
+        im.onload = function () { $('#logo').innerHTML = '<img src="logo.png" alt="Bereck One">' };
         im.src = 'logo.png';
     })();
 
     renderFilters(); renderGrid(); renderCart(); syncFav();
+    restoreForm();
+    if (location.hash === '#finalizar' && cart.length) showCheckout();
 })();
